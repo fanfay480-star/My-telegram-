@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Telegram" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
   <title>Telegram</title>
   <style>
     :root {
@@ -5122,9 +5124,71 @@
     }
   }
 
+  function setupPwaManifestAndIcons() {
+    try {
+      function makeTgIconPng(size) {
+        var c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        var ctx = c.getContext('2d');
+        var grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#52b6ff');
+        grad.addColorStop(1, '#2481dd');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        var s = size / 24;
+        ctx.save();
+        ctx.scale(s, s);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(20.5, 4.6);
+        ctx.lineTo(3.4, 11.2);
+        ctx.lineTo(8.6, 13.0);
+        ctx.lineTo(17.4, 7.5);
+        ctx.lineTo(10.5, 14.1);
+        ctx.lineTo(10.2, 18.2);
+        ctx.lineTo(13.1, 15.4);
+        ctx.lineTo(17.6, 18.7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        return c.toDataURL('image/png');
+      }
+
+      var icon192 = makeTgIconPng(192);
+      var icon512 = makeTgIconPng(512);
+
+      var appleLink = document.getElementById('appleTouchIconLink');
+      if (appleLink) appleLink.href = icon192;
+
+      var baseUrl = window.location.href.split('#')[0];
+      var manifestObj = {
+        name: 'Telegram',
+        short_name: 'Telegram',
+        description: 'Telegram Messenger',
+        start_url: baseUrl,
+        scope: baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1),
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#141a22',
+        theme_color: '#141a22',
+        icons: [
+          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+
+      var blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      var manifestLink = document.getElementById('pwaManifestLink');
+      if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+    } catch (e) {}
+  }
+
   /* ==================== ИНИЦИАЛИЗАЦИЯ ==================== */
   function init() {
     try {
+      setupPwaManifestAndIcons();
       buildNumpad('phoneNumpad', onPhoneKey);
       buildNumpad('codeNumpad', onCodeKey);
       buildEmojiTray();
